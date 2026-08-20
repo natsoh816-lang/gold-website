@@ -1,1 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>إدارة أسعار الذهب</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family: Arial;
+
+    background: #f5f1e8;
+
+}
+
+header {
+
+    background: #1c1c1c;
+
+    color: #d4af37;
+
+    text-align: center;
+
+    padding: 25px;
+
+}
+
+.container {
+
+    max-width: 850px;
+
+    margin: auto;
+
+    padding: 20px;
+
+}
+
+.panel {
+
+    background: white;
+
+    padding: 20px;
+
+    border-radius: 15px;
+
+    box-shadow:
+    0 3px 10px
+    rgba(0,0,0,0.08);
+
+}
+
+.price-item {
+
+    display: grid;
+
+    grid-template-columns:
+    100px 1fr 1fr;
+
+    gap: 10px;
+
+    align-items: center;
+
+    padding: 12px 0;
+
+    border-bottom:
+    1px solid #eee;
+
+}
+
+.karat {
+
+    font-weight: bold;
+
+    color: #8a6a12;
+
+}
+
+input {
+
+    width: 100%;
+
+    padding: 11px;
+
+    border:
+    1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+}
+
+button {
+
+    width: 100%;
+
+    padding: 14px;
+
+    margin-top: 20px;
+
+    background: #8a6a12;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 8px;
+
+    font-size: 17px;
+
+}
+
+.message {
+
+    text-align: center;
+
+    margin-top: 15px;
+
+    font-weight: bold;
+
+    color: green;
+
+}
+
+@media(max-width:600px) {
+
+    .price-item {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h1>⚙️ إدارة أسعار الذهب</h1>
+
+<p>أعمال ود القاضي</p>
+
+</header>
+
+
+<div class="container">
+
+<div class="panel">
+
+<h2>💰 تعديل الأسعار</h2>
+
+<p>
+أدخل سعر الشراء والبيع لكل عيار.
+</p>
+
+
+<div id="editor"></div>
+
+
+<button onclick="savePrices()">
+
+💾 حفظ جميع الأسعار
+
+</button>
+
+
+<div
+id="message"
+class="message"
+></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+
+// ======================================
+// الأسعار الافتراضية
+// ======================================
+
+const defaultPrices = {
+
+24: {buy:null, sell:null},
+23: {buy:null, sell:null},
+22: {buy:null, sell:null},
+21: {buy:null, sell:null},
+20: {buy:null, sell:null},
+19: {buy:null, sell:null},
+18: {buy:null, sell:null},
+17: {buy:null, sell:null},
+16: {buy:null, sell:null},
+15: {buy:null, sell:null},
+14: {buy:null, sell:null},
+13: {buy:null, sell:null},
+12: {buy:null, sell:null},
+11: {buy:null, sell:null},
+10: {buy:null, sell:null},
+9:  {buy:null, sell:null}
+
+};
+
+
+// ======================================
+// تحميل الأسعار
+// ======================================
+
+function getPrices() {
+
+    const saved =
+        localStorage.getItem(
+            "goldPrices"
+        );
+
+
+    if(saved) {
+
+        return JSON.parse(saved);
+
+    }
+
+
+    return defaultPrices;
+
+}
+
+
+let goldPrices = getPrices();
+
+
+// ======================================
+// إنشاء لوحة الأسعار
+// ======================================
+
+function createEditor() {
+
+    const editor =
+        document.getElementById(
+            "editor"
+        );
+
+
+    editor.innerHTML = "";
+
+
+    Object.keys(goldPrices)
+    .sort((a,b) => b-a)
+    .forEach(function(karat) {
+
+        const data =
+            goldPrices[karat];
+
+
+        editor.innerHTML += `
+
+        <div class="price-item">
+
+            <div class="karat">
+
+                عيار ${karat}
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    سعر الشراء
+                </label>
+
+                <input
+                    type="number"
+                    id="buy-${karat}"
+                    value="${data.buy ?? ""}"
+                    min="0"
+                    placeholder="شراء"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    سعر البيع
+                </label>
+
+                <input
+                    type="number"
+                    id="sell-${karat}"
+                    value="${data.sell ?? ""}"
+                    min="0"
+                    placeholder="بيع"
+                >
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+
+// ======================================
+// حفظ الأسعار
+// ======================================
+
+function savePrices() {
+
+    Object.keys(goldPrices)
+    .forEach(function(karat) {
+
+        const buyInput =
+            document.getElementById(
+                "buy-" + karat
+            );
+
+        const sellInput =
+            document.getElementById(
+                "sell-" + karat
+            );
+
+
+        const buy =
+            buyInput.value === ""
+            ? null
+            : Number(buyInput.value);
+
+
+        const sell =
+            sellInput.value === ""
+            ? null
+            : Number(sellInput.value);
+
+
+        goldPrices[karat] = {
+
+            buy: buy,
+
+            sell: sell
+
+        };
+
+    });
+
+
+    localStorage.setItem(
+        "goldPrices",
+        JSON.stringify(goldPrices)
+    );
+
+
+    localStorage.setItem(
+        "goldUpdateTime",
+        new Date().toISOString()
+    );
+
+
+    document.getElementById(
+        "message"
+    ).innerText =
+        "✅ تم حفظ الأسعار بنجاح";
+
+}
+
+
+createEditor();
+
+</script>
+
+</body>
+
+</html>
