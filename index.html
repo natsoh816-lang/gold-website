@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>أعمال ود القاضي للذهب والمجوهرات</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1e8;
+            color: #222;
+        }
+
+        header {
+            background: #1c1c1c;
+            color: #d4af37;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        header p {
+            color: white;
+            margin: 8px 0 0;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .title h2 {
+            color: #8a6a12;
+            margin-bottom: 5px;
+        }
+
+        .title p {
+            color: #666;
+        }
+
+
+        /* بطاقات الأسعار */
+
+        #pricesContainer {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .price-card {
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .price-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #8a6a12;
+            font-size: 21px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .price {
+            font-size: 17px;
+            color: #8a6a12;
+            font-weight: bold;
+        }
+
+        .not-available {
+            color: #999;
+            font-size: 14px;
+        }
+
+
+        /* آخر تحديث */
+
+        .update {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+        }
+
+
+        /* الأقسام */
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+
+        .section h2 {
+            color: #8a6a12;
+            margin-top: 0;
+        }
+
+
+        /* الرسم البياني */
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+
+        /* الحاسبة */
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #8a6a12;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6f550d;
+        }
+
+        #result {
+            text-align: center;
+            color: #8a6a12;
+            margin-top: 20px;
+        }
+
+
+        /* ملاحظة الأسعار */
+
+        .price-note {
+            background: #fff8dc;
+            border-right: 5px solid #d4af37;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+
+        /* الفوتر */
+
+        footer {
+            background: #1c1c1c;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+
+        /* الموبايل */
+
+        @media (max-width: 600px) {
+
+            #pricesContainer {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 320px;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>أعمال ود القاضي</h1>
+
+    <p>للذهب والمجوهرات</p>
+
+</header>
+
+
+
+<div class="container">
+
+
+    <div class="title">
+
+        <h2>🪙 أسعار الذهب اليوم</h2>
+
+        <p>السوق المحلي</p>
+
+    </div>
+
+
+
+    <!-- مكان توضيح تعديل الأسعار -->
+
+    <div class="price-note">
+
+        <strong>💡 طريقة تعديل الأسعار</strong>
+
+        <br>
+
+        أسعار جميع العيارات موجودة في مكان واحد داخل الكود
+        باسم <strong>goldPrices</strong>.
+
+        <br>
+
+        غيّر فقط سعر <strong>buy</strong> للشراء
+        وسعر <strong>sell</strong> للبيع.
+
+    </div>
+
+
+
+    <!-- بطاقات الذهب -->
+
+    <div id="pricesContainer"></div>
+
+
+
+    <p class="update">
+
+        آخر تحديث:
+        <span id="updateTime"></span>
+
+    </p>
+
+
+
+    <!-- الرسم البياني -->
+
+    <div class="section">
+
+        <h2>📈 حركة أسعار الذهب حسب العيار</h2>
+
+        <p>
+
+            مقارنة أسعار الشراء والبيع لجميع العيارات.
+
+        </p>
+
+
+        <div class="chart-container">
+
+            <canvas id="goldChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- حاسبة الذهب -->
+
+    <div class="section">
+
+        <h2>🧮 حاسبة الذهب</h2>
+
+
+        <label>
+
+            اختر العيار:
+
+        </label>
+
+
+        <select id="karat"></select>
+
+
+
+        <label>
+
+            الوزن بالجرام:
+
+        </label>
+
+
+        <input
+            type="number"
+            id="weight"
+            placeholder="أدخل الوزن بالجرام"
+            step="0.01"
+            min="0"
+        >
+
+
+
+        <button onclick="calculateGold()">
+
+            احسب القيمة
+
+        </button>
+
+
+
+        <h3 id="result"></h3>
+
+    </div>
+
+
+</div>
+
+
+
+<footer>
+
+    أعمال ود القاضي للذهب والمجوهرات
+
+    <br>
+
+    أسعار الذهب ومتابعة السوق
+
+</footer>
+
+
+
+<script>
+
+
+/*
+====================================================
+        ⭐⭐ أسعار الذهب ⭐⭐
+
+        عدّل الأسعار من هنا فقط
+
+        buy  = سعر الشراء
+        sell = سعر البيع
+
+        إذا لم يكن عندك سعر لعيار معين
+        اتركه 0
+====================================================
+*/
+
+
+const goldPrices = {
+
+    24: { buy: 99000, sell: 100000 },
+
+    23: { buy: 0, sell: 0 },
+
+    22: { buy: 90700, sell: 91700 },
+
+    21: { buy: 86500, sell: 87500 },
+
+    20: { buy: 0, sell: 0 },
+
+    19: { buy: 0, sell: 0 },
+
+    18: { buy: 74000, sell: 75000 },
+
+    17: { buy: 0, sell: 0 },
+
+    16: { buy: 0, sell: 0 },
+
+    15: { buy: 0, sell: 0 },
+
+    14: { buy: 0, sell: 0 },
+
+    13: { buy: 0, sell: 0 },
+
+    12: { buy: 0, sell: 0 },
+
+    11: { buy: 0, sell: 0 },
+
+    10: { buy: 0, sell: 0 },
+
+    9: { buy: 0, sell: 0 }
+
+};
+
+
+
+/*
+====================================================
+        إنشاء بطاقات الأسعار تلقائياً
+====================================================
+*/
+
+
+function formatPrice(price) {
+
+    if (!price || price <= 0) {
+
+        return "غير محدد";
+
+    }
+
+    return price.toLocaleString("ar-EG") + " ج.س";
+
+}
+
+
+
+function createPriceCards() {
+
+    const container =
+        document.getElementById("pricesContainer");
+
+    container.innerHTML = "";
+
+
+    const karats =
+        Object.keys(goldPrices)
+        .sort((a, b) => b - a);
+
+
+    karats.forEach(function(karat) {
+
+
+        const data =
+            goldPrices[karat];
+
+
+        const card =
+            document.createElement("div");
+
+        card.className = "price-card";
+
+
+        const buyText =
+            data.buy > 0
+            ? formatPrice(data.buy)
+            : '<span class="not-available">غير محدد</span>';
+
+
+        const sellText =
+            data.sell > 0
+            ? formatPrice(data.sell)
+            : '<span class="not-available">غير محدد</span>';
+
+
+        card.innerHTML = `
+
+            <h3>عيار ${karat}</h3>
+
+            <div class="price-row">
+
+                <span>سعر الشراء</span>
+
+                <span class="price">
+
+                    ${buyText}
+
+                </span>
+
+            </div>
+
+
+            <div class="price-row">
+
+                <span>سعر البيع</span>
+
+                <span class="price">
+
+                    ${sellText}
+
+                </span>
+
+            </div>
+
+        `;
+
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+
+/*
+====================================================
+        إنشاء قائمة العيارات للحاسبة
+====================================================
+*/
+
+
+function createKaratSelect() {
+
+    const select =
+        document.getElementById("karat");
+
+
+    const karats =
+        Object.keys(goldPrices)
+        .sort((a, b) => b - a);
+
+
+    select.innerHTML = "";
+
+
+    karats.forEach(function(karat) {
+
+        const option =
+            document.createElement("option");
+
+        option.value = karat;
+
+        option.textContent =
+            "عيار " + karat;
+
+        select.appendChild(option);
+
+    });
+
+}
+
+
+
+/*
+====================================================
+        الحاسبة
+====================================================
+*/
+
+
+function calculateGold() {
+
+
+    const karat =
+        document.getElementById("karat").value;
+
+
+    const weight =
+        Number(
+            document.getElementById("weight").value
+        );
+
+
+    const result =
+        document.getElementById("result");
+
+
+    if (!weight || weight <= 0) {
+
+        result.innerText =
+            "⚠️ أدخل وزن الذهب أولاً";
+
+        return;
+
+    }
+
+
+    const price =
+        goldPrices[karat].sell;
+
+
+    if (!price || price <= 0) {
+
+        result.innerText =
+            "⚠️ سعر هذا العيار غير مضاف حالياً";
+
+        return;
+
+    }
+
+
+    const total =
+        weight * price;
+
+
+    result.innerText =
+        "القيمة التقريبية: " +
+        total.toLocaleString("ar-EG") +
+        " ج.س";
+
+}
+
+
+
+/*
+====================================================
+        الرسم البياني
+====================================================
+*/
+
+
+let goldChart = null;
+
+
+
+function createChart() {
+
+
+    const canvas =
+        document.getElementById("goldChart");
+
+
+    const ctx =
+        canvas.getContext("2d");
+
+
+    const karats =
+        Object.keys(goldPrices)
+        .sort((a, b) => Number(a) - Number(b));
+
+
+    const labels = [];
+
+    const buyData = [];
+
+    const sellData = [];
+
+
+    karats.forEach(function(karat) {
+
+
+        const data =
+            goldPrices[karat];
+
+
+        /*
+        نعرض العيار في الرسم
+        فقط إذا كان عنده أسعار
+        */
+
+        if (
+            data.buy > 0 ||
+            data.sell > 0
+        ) {
+
+            labels.push("عيار " + karat);
+
+            buyData.push(
+                data.buy > 0
+                ? data.buy
+                : null
+            );
+
+            sellData.push(
+                data.sell > 0
+                ? data.sell
+                : null
+            );
+
+        }
+
+    });
+
+
+    /*
+    إذا كان الرسم موجوداً
+    نحذفه قبل إنشاء الرسم الجديد
+    */
+
+    if (goldChart) {
+
+        goldChart.destroy();
+
+    }
+
+
+    goldChart =
+        new Chart(ctx, {
+
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+
+                        label: "سعر الشراء",
+
+                        data: buyData,
+
+                        borderWidth: 3,
+
+                        tension: 0.35,
+
+                        fill: false,
+
+                        pointRadius: 5
+
+                    },
+
+
+                    {
+
+                        label: "سعر البيع",
+
+                        data: sellData,
+
+                        borderWidth: 3,
+
+                        tension: 0.35,
+
+                        fill: false,
+
+                        pointRadius: 5
+
+                    }
+
+                ]
+
+            },
+
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+
+                interaction: {
+
+                    intersect: false,
+
+                    mode: "index"
+
+                },
+
+
+                plugins: {
+
+                    legend: {
+
+                        display: true,
+
+                        position: "top"
+
+                    },
+
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return (
+
+                                    context.dataset.label +
+                                    ": " +
+                                    context.parsed.y
+                                    .toLocaleString("ar-EG") +
+                                    " ج.س"
+
+                                );
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: false,
+
+                        ticks: {
+
+                            callback: function(value) {
+
+                                return value
+                                    .toLocaleString("ar-EG");
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+}
+
+
+
+/*
+====================================================
+        آخر تحديث
+====================================================
+*/
+
+
+function updateTime() {
+
+    const now =
+        new Date();
+
+
+    document.getElementById("updateTime")
+        .innerText =
+        now.toLocaleString(
+            "ar-EG",
+            {
+                dateStyle: "short",
+                timeStyle: "short"
+            }
+        );
+
+}
+
+
+
+/*
+====================================================
+        تشغيل الموقع
+====================================================
+*/
+
+
+createPriceCards();
+
+createKaratSelect();
+
+createChart();
+
+updateTime();
+
+
+</script>
+
+
+
+<!-- مكتبة الرسم البياني -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+    /*
+    إعادة إنشاء الرسم بعد تحميل Chart.js
+    */
+
+    createChart();
+
+</script>
+
+
+</body>
+</html>
